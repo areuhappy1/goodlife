@@ -1,0 +1,201 @@
+import React, { useState } from 'react';
+import { StyleSheet, Text, View, TextInput, TouchableOpacity, ScrollView, FlatList, Alert } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+// Icon 라이브러리 (Expo 환경 가정)
+// import { Ionicons } from '@expo/vector-icons'; 
+
+const Tab = createBottomTabNavigator();
+
+// ==========================================
+// 1. 홈 화면: 오늘의 성경 말씀 & 해설 (가운데)
+// ==========================================
+function HomeScreen() {
+  return (
+    <View style={styles.container}>
+      <Text style={styles.headerTitle}>오늘의 생명 양식</Text>
+      <View style={styles.card}>
+        <Text style={styles.verseTitle}>빌립보서 4:6-7</Text>
+        <Text style={styles.verseText}>
+          아무 것도 염려하지 말고 다만 모든 일에 기도와 간구로, 너희 구할 것을 감사함으로 하나님께 아뢰라.
+        </Text>
+        <View style={styles.divider} />
+        <Text style={styles.commentaryTitle}>오늘의 묵상</Text>
+        <Text style={styles.commentaryText}>
+          불안과 염려가 몰려올 때, 우리는 상황을 통제하려 하기보다... (나의 상황에 맞춘 AI 해석이 여기에 표시됩니다)
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+// ==========================================
+// 2. 왼쪽 카테고리: 개인화된 기도문 생성기
+// ==========================================
+function PrayerGeneratorScreen() {
+  const [mood, setMood] = useState('');
+  const [situation, setSituation] = useState('');
+  const [target, setTarget] = useState('나');
+  const [tone, setTone] = useState('현대적');
+  const [freeTrialCount, setFreeTrialCount] = useState(1);
+
+  const handleGenerate = () => {
+    if (freeTrialCount > 0) {
+      setFreeTrialCount(0);
+      Alert.alert("기도문 생성 중", "AI가 상황에 맞는 성경 구절과 기도문을 작성하고 있습니다...");
+      // 여기에 AI API 호출 로직 추가
+    } else {
+      Alert.alert(
+        "프리미엄 기도문",
+        "무료 횟수가 소진되었습니다. 결제하시겠습니까?\n\n*결제 금액의 일부는 미자립개척교회 및 선교지를 위해 귀하게 쓰입니다.",
+        [{ text: "취소" }, { text: "결제하기", onPress: () => console.log("결제창 이동") }]
+      );
+    }
+  };
+
+  return (
+    <ScrollView style={styles.container}>
+      <Text style={styles.headerTitle}>나만의 기도문 작성</Text>
+      
+      <Text style={styles.label}>누구를 위한 기도인가요?</Text>
+      <View style={styles.row}>
+        {['나', '자녀', '가족'].map(item => (
+          <TouchableOpacity key={item} style={[styles.tag, target === item && styles.tagActive]} onPress={() => setTarget(item)}>
+            <Text style={target === item ? styles.tagTextActive : styles.tagText}>{item}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      <Text style={styles.label}>오늘의 마음 상태 (키워드)</Text>
+      <View style={styles.row}>
+        {['불안', '감사', '간구', '회개'].map(item => (
+          <TouchableOpacity key={item} style={[styles.tag, mood === item && styles.tagActive]} onPress={() => setMood(item)}>
+            <Text style={mood === item ? styles.tagTextActive : styles.tagText}>{item}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      <Text style={styles.label}>구체적인 상황을 알려주세요</Text>
+      <TextInput
+        style={styles.input}
+        placeholder="예: 오늘 중요한 회의가 있습니다."
+        multiline
+        value={situation}
+        onChangeText={setSituation}
+      />
+
+      <Text style={styles.label}>기도의 톤</Text>
+      <View style={styles.row}>
+        {['전통적(격식)', '현대적(친근한)'].map(item => (
+          <TouchableOpacity key={item} style={[styles.tag, tone === item && styles.tagActive]} onPress={() => setTone(item)}>
+            <Text style={tone === item ? styles.tagTextActive : styles.tagText}>{item}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      <TouchableOpacity style={styles.primaryButton} onPress={handleGenerate}>
+        <Text style={styles.primaryButtonText}>기도문 생성하기 (남은 무료: {freeTrialCount}회)</Text>
+      </TouchableOpacity>
+      <Text style={styles.donationText}>온라인 헌금의 일부는 선교지와 개척교회로 흘러갑니다.</Text>
+    </ScrollView>
+  );
+}
+
+// ==========================================
+// 3. 오른쪽 카테고리: 중보기도방 (커뮤니티)
+// ==========================================
+const mockPrayers = [
+  { id: '1', category: '건강', text: '어머니의 항암 치료가 내일 시작됩니다. 부작용 없이 잘 이겨내시길 기도 부탁드립니다.', count: 12 },
+  { id: '2', category: '진로', text: '오랜 기간 준비한 시험 결과를 기다리고 있습니다. 주님의 평안이 함께하길 원합니다.', count: 8 },
+];
+
+function CommunityScreen() {
+  const [prayers, setPrayers] = useState(mockPrayers);
+
+  const handlePrayTogether = (id) => {
+    setPrayers(prayers.map(p => 
+      p.id === id ? { ...p, count: p.count + 1 } : p
+    ));
+    // 하트 애니메이션 트리거 로직 추가 가능
+  };
+
+  const renderItem = ({ item }) => (
+    <View style={styles.feedCard}>
+      <View style={styles.categoryBadge}><Text style={styles.categoryBadgeText}>{item.category}</Text></View>
+      <Text style={styles.feedText}>{item.text}</Text>
+      <TouchableOpacity style={styles.actionButton} onPress={() => handlePrayTogether(item.id)}>
+        <Text style={styles.actionButtonText}>🙏 함께 기도했습니다 ({item.count})</Text>
+      </TouchableOpacity>
+    </View>
+  );
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.headerTitle}>중보기도방</Text>
+      <View style={styles.row}>
+        {['전체', '건강', '진로', '가족'].map(item => (
+          <TouchableOpacity key={item} style={styles.filterTag}>
+            <Text style={styles.tagText}>{item}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+      <FlatList
+        data={prayers}
+        renderItem={renderItem}
+        keyExtractor={item => item.id}
+        contentContainerStyle={{ paddingBottom: 20 }}
+      />
+    </View>
+  );
+}
+
+// ==========================================
+// 네비게이션 및 스타일 설정
+// ==========================================
+export default function App() {
+  return (
+    <NavigationContainer>
+      <Tab.Navigator screenOptions={{ tabBarActiveTintColor: '#6D5B97', headerShown: false }}>
+        <Tab.Screen name="기도 생성" component={PrayerGeneratorScreen} />
+        <Tab.Screen name="홈(말씀)" component={HomeScreen} />
+        <Tab.Screen name="중보기도" component={CommunityScreen} />
+      </Tab.Navigator>
+    </NavigationContainer>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#F8F9FA', padding: 20, paddingTop: 60 },
+  headerTitle: { fontSize: 24, fontWeight: 'bold', color: '#333', marginBottom: 20 },
+  
+  // Card Styles
+  card: { backgroundColor: '#FFF', padding: 25, borderRadius: 15, shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 10, elevation: 3 },
+  verseTitle: { fontSize: 16, fontWeight: 'bold', color: '#6D5B97', marginBottom: 10 },
+  verseText: { fontSize: 20, fontWeight: '600', color: '#333', lineHeight: 30 },
+  divider: { height: 1, backgroundColor: '#EEE', marginVertical: 20 },
+  commentaryTitle: { fontSize: 14, fontWeight: 'bold', color: '#888', marginBottom: 8 },
+  commentaryText: { fontSize: 16, color: '#555', lineHeight: 24 },
+  
+  // Input & Tags
+  label: { fontSize: 16, fontWeight: 'bold', color: '#444', marginTop: 20, marginBottom: 10 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  tag: { paddingVertical: 8, paddingHorizontal: 16, borderRadius: 20, backgroundColor: '#E9ECEF', marginRight: 8, marginBottom: 8 },
+  tagActive: { backgroundColor: '#6D5B97' },
+  tagText: { color: '#555', fontWeight: '500' },
+  tagTextActive: { color: '#FFF', fontWeight: 'bold' },
+  filterTag: { paddingVertical: 6, paddingHorizontal: 12, borderRadius: 15, borderWidth: 1, borderColor: '#DDD', marginRight: 8, marginBottom: 15 },
+  input: { backgroundColor: '#FFF', padding: 15, borderRadius: 10, height: 100, textAlignVertical: 'top', borderWidth: 1, borderColor: '#EEE' },
+  
+  // Buttons
+  primaryButton: { backgroundColor: '#6D5B97', padding: 18, borderRadius: 12, alignItems: 'center', marginTop: 30 },
+  primaryButtonText: { color: '#FFF', fontSize: 16, fontWeight: 'bold' },
+  donationText: { textAlign: 'center', fontSize: 12, color: '#888', marginTop: 10, marginBottom: 40 },
+  
+  // Feed Styles
+  feedCard: { backgroundColor: '#FFF', padding: 20, borderRadius: 15, marginBottom: 15, shadowColor: '#000', shadowOpacity: 0.03, shadowRadius: 5, elevation: 2 },
+  categoryBadge: { alignSelf: 'flex-start', backgroundColor: '#E3F2FD', paddingVertical: 4, paddingHorizontal: 8, borderRadius: 8, marginBottom: 10 },
+  categoryBadgeText: { color: '#1976D2', fontSize: 12, fontWeight: 'bold' },
+  feedText: { fontSize: 16, color: '#333', lineHeight: 24, marginBottom: 15 },
+  actionButton: { backgroundColor: '#FFF5F5', padding: 12, borderRadius: 8, alignItems: 'center' },
+  actionButtonText: { color: '#E53E3E', fontWeight: 'bold' },
+});
